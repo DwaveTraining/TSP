@@ -15,15 +15,21 @@
 ## ------- import packages -------
 import networkx as nx
 import dimod
-# TODO:  Import your sampler
+from dwave.system import LeapHybridSampler
+import matplotlib.pyplot as plt
 
-# TODO:  Import your Traveling Salesperson QUBO generator
+from dwave_networkx.algorithms.tsp import traveling_salesperson_qubo
 
-
+def plot_graph(G):
+    pos = nx.spring_layout(G, seed=42)  
+    nx.draw(G, pos, with_labels=True, node_color='lightblue', node_size=800, font_size=10)
+    plt.title("Grafo TSP")
+    plt.show()
+    
 def get_qubo(G, lagrange, n):
     """Returns a dictionary representing a QUBO"""
 
-    # TODO:  Add QUBO construction here
+    Q = traveling_salesperson_qubo(G, lagrange=lagrange)
 
     offset = 2 * n * lagrange
 
@@ -33,7 +39,7 @@ def get_qubo(G, lagrange, n):
 def get_sampler():
     """Returns a sampler"""
 
-    # TODO: Enter your sampler here
+    sampler = LeapHybridSampler()
 
 
 
@@ -69,10 +75,13 @@ if __name__ == "__main__":
 	(4, 6, 916),
 	(5, 6, 702)
     ])
+     
+    plot_graph(G)
+
     Q, offset = get_qubo(G, lagrange, n)
     sampler = get_sampler()
     bqm = dimod.BinaryQuadraticModel.from_qubo(Q, offset=offset)
-    response = sampler.sample(bqm, label="Training - TSP")
+    response = sampler.sample(bqm, label="Training - JMLG - TSP")
 
     start = None
     sample = response.first.sample
